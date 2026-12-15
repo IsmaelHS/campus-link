@@ -2,28 +2,58 @@ import 'package:flutter/material.dart';
 
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
+import '../services/presence_service.dart';
+import 'groups_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final AppUser user;
   const HomeScreen({super.key, required this.user});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _presence = PresenceService();
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _presence.start(widget.user.uid);
+  }
+
+  Future<void> _logout() async {
+    await _presence
+        .stop(); // marqué hors ligne tant qu'on est encore authentifié
+    await AuthService().logout();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final pages = [
+      GroupsScreen(user: widget.user),
+      const Center(child: Text('Ressources : prochaine étape')),
+    ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CampusLink'),
+        title: Text(_tab == 0 ? 'Messagerie' : 'Ressources'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => AuthService().logout(),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Center(child: Text(widget.user.role.name)),
           ),
+          IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],
       ),
-      body: Center(
-        child: Text(
-          'Bonjour ${user.name}\nClasse : ${user.classe}\nRôle : ${user.role.name}',
-          textAlign: TextAlign.center,
-        ),
+      body: pages[_tab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.chat), label: 'Messagerie'),
+          NavigationDestination(icon: Icon(Icons.folder), label: 'Ressources'),
+        ],
       ),
     );
   }
