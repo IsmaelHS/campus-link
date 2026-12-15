@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'resources_screen.dart';
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
@@ -33,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final pages = [
       GroupsScreen(user: widget.user),
-      const Center(child: Text('Ressources : prochaine étape')),
+      ResourcesScreen(user: widget.user),
     ];
     return Scaffold(
       appBar: AppBar(
