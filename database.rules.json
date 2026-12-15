@@ -1,0 +1,70 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "roles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('role').val() === 'student'",
+        ".validate": "newData.hasChildren(['role', 'classe'])",
+        "role": {
+          ".validate": "newData.val() === 'student' || newData.val() === 'delegate' || newData.val() === 'teacher'"
+        },
+        "classe": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "groups": {
+      ".indexOn": ["classe"],
+      ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'teacher' || (query.orderByChild === 'classe' && query.equalTo === root.child('roles/' + auth.uid + '/classe').val()))",
+      "$gid": {
+        ".write": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'teacher' || (root.child('roles/' + auth.uid + '/role').val() === 'delegate' && newData.child('classe').val() === root.child('roles/' + auth.uid + '/classe').val() && (!data.exists() || data.child('classe').val() === root.child('roles/' + auth.uid + '/classe').val())))",
+        ".validate": "newData.hasChildren(['classe', 'matiere'])",
+        "classe": { ".validate": "newData.isString()" },
+        "matiere": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "messages": {
+      "$gid": {
+        ".indexOn": ["ts"],
+        ".read": "auth != null && (root.child('roles/' + auth.uid + '/role').val() === 'teacher' || root.child('groups/' + $gid + '/classe').val() === root.child('roles/' + auth.uid + '/classe').val())",
+        "$mid": {
+          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('senderId').val() === auth.uid && (root.child('roles/' + auth.uid + '/role').val() === 'teacher' || root.child('groups/' + $gid + '/classe').val() === root.child('roles/' + auth.uid + '/classe').val())",
+          ".validate": "newData.hasChildren(['senderId', 'senderName', 'text', 'ts'])",
+          "senderId": { ".validate": "newData.isString()" },
+          "senderName": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "image": {
+            ".validate": "newData.isString() && newData.val().length <= 600000"
+          },
+          "ts": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['online', 'lastSeen'])",
+        "online": { ".validate": "newData.isBoolean()" },
+        "lastSeen": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

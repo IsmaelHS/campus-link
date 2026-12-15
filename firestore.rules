@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function canManage() { return signedIn() && myRole() in ['teacher', 'delegate']; }
+
+    // Profils : lisibles par les connectés. Création uniquement comme "student".
+    // Mise à jour autorisée sur son propre profil, mais JAMAIS le rôle.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student'
+        && request.resource.data.keys().hasOnly(['name', 'email', 'classe', 'role']);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.keys().hasOnly(['name', 'email', 'classe', 'role']);
+      allow delete: if false;
+    }
+
+    // Documents : tout le monde lit ; enseignants et délégués déposent ;
+    // suppression : enseignant (tout) ou délégué (ses propres dépôts).
+    match /documents/{id} {
+      allow read: if signedIn();
+      allow create: if canManage() && request.resource.data.uploaderId == request.auth.uid;
+      allow update: if false;
+      allow delete: if canManage()
+        && (myRole() == 'teacher' || resource.data.uploaderId == request.auth.uid);
+
+      match /chunks/{chunk} {
+        allow read: if signedIn();
+        allow create: if canManage() && request.resource.data.data.size() <= 700000;
+        allow update: if false;
+        allow delete: if canManage() && (
+          myRole() == 'teacher'
+          || !exists(/databases/$(database)/documents/documents/$(id))
+          || get(/databases/$(database)/documents/documents/$(id)).data.uploaderId == request.auth.uid
+        );
+      }
+    }
+  }
+}

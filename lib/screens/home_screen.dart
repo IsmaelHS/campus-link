@@ -18,10 +18,15 @@ class _HomeScreenState extends State<HomeScreen> {
   final _presence = PresenceService();
   int _tab = 0;
 
+  bool _ready = false;
+
   @override
   void initState() {
     super.initState();
     _presence.start(widget.user.uid);
+    AuthService()
+        .ensureRoleMirror(widget.user)
+        .whenComplete(() => mounted ? setState(() => _ready = true) : null);
   }
 
   Future<void> _logout() async {
@@ -32,6 +37,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_ready) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final pages = [
       GroupsScreen(user: widget.user),
       ResourcesScreen(user: widget.user),

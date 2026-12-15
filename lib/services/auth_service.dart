@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/app_user.dart';
 
+import 'package:firebase_database/firebase_database.dart';
+
 class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -42,12 +44,30 @@ class AuthService {
             role: UserRole.student, // toujours étudiant à l'inscription
           ).toMap(),
         );
+    await FirebaseDatabase.instance.ref('roles/${cred.user!.uid}').set({
+      'role': 'student',
+      'classe': classe,
+    });
   }
 
   Future<void> login(String email, String password) =>
       _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
 
   Future<void> logout() => _auth.signOut();
+
+  /// Crée la copie du profil dans la Realtime Database si elle manque.
+  /// Les règles n'autorisent que le rôle "student" ici.
+  Future<void> ensureRoleMirror(AppUser u) async {
+    try {
+      final ref = FirebaseDatabase.instance.ref('roles/${u.uid}');
+      final snap = await ref.get();
+      if (!snap.exists) {
+        await ref.set({'role': 'student', 'classe': u.classe});
+      }
+    } catch (_) {
+      // hors ligne : on réessaiera à la prochaine ouverture
+    }
+  }
 
   /// Traduit les erreurs Firebase en messages lisibles.
   static String message(Object e) {
