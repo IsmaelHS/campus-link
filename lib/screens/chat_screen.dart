@@ -1,3 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
+
+import '../services/image_service.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
@@ -37,6 +44,40 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       }
     });
+  }
+
+  Future<void> _attach() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (_) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Appareil photo'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galerie'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+    try {
+      final b64 = await ImageService().pickBase64(source);
+      if (b64 == null) return;
+      await _chat.sendImage(widget.group.id, widget.user, b64);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Impossible d'envoyer l'image.")),
+        );
+      }
+    }
   }
 
   void _showMembers() {
@@ -96,6 +137,10 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
               child: Row(
                 children: [
+                  IconButton(
+                    icon: const Icon(Icons.attach_file),
+                    onPressed: _attach,
+                  ),
                   Expanded(
                     child: TextField(
                       controller: _input,
@@ -124,19 +169,41 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-class _Bubble extends StatelessWidget {
+class _Bubble extends StatefulWidget {
   final Message msg;
   final bool mine;
   const _Bubble({required this.msg, required this.mine});
 
+  @override
+  State<_Bubble> createState() => _BubbleState();
+}
+
+class _BubbleState extends State<_Bubble> {
+  Uint8List? _img;
+
+  @override
+  void initState() {
+    super.initState();
+    final b64 = widget.msg.image;
+    if (b64 != null && b64.isNotEmpty) {
+      try {
+        _img = base64Decode(b64);
+      } catch (_) {
+        _img = null;
+      }
+    }
+  }
+
   String _time() {
-    final d = DateTime.fromMillisecondsSinceEpoch(msg.ts);
+    final d = DateTime.fromMillisecondsSinceEpoch(widget.msg.ts);
     return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final msg = widget.msg;
+    final mine = widget.mine;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -161,7 +228,15 @@ class _Bubble extends StatelessWidget {
                   color: cs.primary,
                 ),
               ),
-            Text(msg.text),
+            if (_img != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(_img!, gaplessPlayback: true),
+                ),
+              ),
+            if (msg.text.isNotEmpty) Text(msg.text),
             Align(
               alignment: Alignment.centerRight,
               child: Text(

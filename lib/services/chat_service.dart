@@ -33,7 +33,7 @@ class ChatService {
     return _db
         .ref('messages/$groupId')
         .orderByChild('ts')
-        .limitToLast(100)
+        .limitToLast(50)
         .onValue
         .map(
           (e) =>
@@ -51,6 +51,16 @@ class ChatService {
       'senderId': u.uid,
       'senderName': u.name,
       'text': text,
+      'ts': ServerValue.timestamp,
+    });
+  }
+
+  Future<void> sendImage(String groupId, AppUser u, String base64Image) {
+    return _db.ref('messages/$groupId').push().set({
+      'senderId': u.uid,
+      'senderName': u.name,
+      'text': '',
+      'image': base64Image,
       'ts': ServerValue.timestamp,
     });
   }
