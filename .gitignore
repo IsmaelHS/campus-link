@@ -56,3 +56,6 @@ android/key.properties
 .env
 android/build/
 **/GeneratedPluginRegistrant.*
+
+push-server/node_modules/
+serviceAccount*.json

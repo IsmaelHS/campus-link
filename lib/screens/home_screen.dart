@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/notification_service.dart';
 import 'resources_screen.dart';
 import '../models/app_user.dart';
 import '../services/auth_service.dart';
@@ -16,6 +17,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _presence = PresenceService();
+  final _push = NotificationService();
   int _tab = 0;
 
   bool _ready = false;
@@ -33,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await _presence
         .stop(); // marqué hors ligne tant qu'on est encore authentifié
     await AuthService().logout();
+    await _push.unregister(widget.user.uid);
   }
 
   @override
