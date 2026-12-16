@@ -32,10 +32,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _logout() async {
-    await _presence
-        .stop(); // marqué hors ligne tant qu'on est encore authentifié
+    await _presence.stop();
     await AuthService().logout();
     await _push.unregister(widget.user.uid);
+  }
+
+  // Convertit le rôle en libellé français.
+  String _roleLabel() {
+    switch (widget.user.role) {
+      case UserRole.student:
+        return 'Étudiant';
+      case UserRole.delegate:
+        return 'Délégué';
+      case UserRole.teacher:
+        return 'Enseignant';
+    }
   }
 
   @override
@@ -43,17 +54,31 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!_ready) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
     final pages = [
       GroupsScreen(user: widget.user),
       ResourcesScreen(user: widget.user),
     ];
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? 'Messagerie' : 'Ressources'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Center(child: Text(widget.user.role.name)),
+          Center(
+            child: Chip(
+              label: Text(
+                _roleLabel(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              side: BorderSide.none,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
           ),
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],

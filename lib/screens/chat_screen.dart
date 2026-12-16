@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../theme/app_theme.dart';
+
 import 'package:image_picker/image_picker.dart';
 
 import '../services/image_service.dart';
@@ -201,9 +203,9 @@ class _BubbleState extends State<_Bubble> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final msg = widget.msg;
     final mine = widget.mine;
+
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -213,7 +215,7 @@ class _BubbleState extends State<_Bubble> {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: mine ? cs.primaryContainer : cs.surfaceContainerHighest,
+          color: mine ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(14),
             topRight: const Radius.circular(14),
@@ -227,12 +229,13 @@ class _BubbleState extends State<_Bubble> {
             if (!mine)
               Text(
                 msg.senderName,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: cs.primary,
+                  color: AppColors.primary,
                 ),
               ),
+
             if (_img != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -241,12 +244,21 @@ class _BubbleState extends State<_Bubble> {
                   child: Image.memory(_img!, gaplessPlayback: true),
                 ),
               ),
-            if (msg.text.isNotEmpty) Text(msg.text),
+
+            if (msg.text.isNotEmpty)
+              Text(
+                msg.text,
+                style: TextStyle(color: mine ? Colors.white : Colors.black87),
+              ),
+
             Align(
               alignment: Alignment.centerRight,
               child: Text(
                 _time(),
-                style: TextStyle(fontSize: 10, color: cs.outline),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: mine ? Colors.white70 : Colors.grey,
+                ),
               ),
             ),
           ],
