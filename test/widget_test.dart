@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:campuslink/models/app_user.dart';
+import 'package:campuslink/screens/login_screen.dart';
 
 void main() {
-  testWidgets('affiche le message de bienvenue et le rôle', (tester) async {
-    const user = AppUser(
-      uid: 'u1',
-      name: 'Test Etudiant',
-      email: 'test@example.com',
-      classe: 'M2 OIGL',
-      role: UserRole.student,
-    );
+  testWidgets('LoginScreen refuse un formulaire vide', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: Text('Bonjour ${user.name} (${user.role.name})')),
-      ),
-    );
+    expect(find.text('CampusLink'), findsOneWidget);
+    expect(find.text('E-mail invalide'), findsNothing);
 
-    expect(find.text('Bonjour Test Etudiant (student)'), findsOneWidget);
+    await tester.tap(find.text('Se connecter'));
+    await tester.pump();
+
+    expect(find.text('E-mail invalide'), findsOneWidget);
+    expect(find.text('Champ requis'), findsOneWidget);
+  });
+
+  testWidgets('LoginScreen propose de créer un compte', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    expect(find.text("Pas de compte ? S'inscrire"), findsOneWidget);
   });
 }
