@@ -1,3 +1,4 @@
+import 'package:campuslink/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 import '../models/app_user.dart';
@@ -60,7 +61,10 @@ class GroupsScreen extends StatelessWidget {
             itemBuilder: (context, i) {
               final g = groups[i];
               return ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.groups)),
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.secondary.withValues(alpha: 0.4),
+                  child: const Icon(Icons.groups, color: AppColors.primary),
+                ),
                 title: Text(g.matiere),
                 subtitle: Text(g.classe),
                 onTap: () => Navigator.push(

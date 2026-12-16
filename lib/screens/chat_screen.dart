@@ -214,7 +214,12 @@ class _BubbleState extends State<_Bubble> {
         ),
         decoration: BoxDecoration(
           color: mine ? cs.primaryContainer : cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(14),
+            topRight: const Radius.circular(14),
+            bottomLeft: Radius.circular(mine ? 14 : 2),
+            bottomRight: Radius.circular(mine ? 2 : 14),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
