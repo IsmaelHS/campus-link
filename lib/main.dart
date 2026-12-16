@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'screens/auth_gate.dart';
 
@@ -20,7 +21,7 @@ class CampusLinkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'CampusLink',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: buildAppTheme(),
       home: const AuthGate(),
     );
   }

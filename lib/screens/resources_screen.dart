@@ -110,6 +110,51 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
     if (done == true && mounted) _toast('Document déposé.');
   }
 
+  // Couleur du Chip selon le type de document.
+  Color _typeColor(DocType type) {
+    final label = type.label.toLowerCase();
+
+    if (label.contains('cours')) {
+      return Colors.blue;
+    } else if (label.contains('sujet')) {
+      return Colors.deepOrange;
+    } else if (label.contains('corrig')) {
+      return Colors.green;
+    }
+
+    return Theme.of(context).colorScheme.primary;
+  }
+
+  // Écran affiché lorsqu'aucun document ne correspond aux filtres.
+  Widget _emptyDocuments() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.picture_as_pdf_outlined,
+              size: 76,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Aucun document',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Aucune ressource ne correspond à votre recherche.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -122,11 +167,13 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
           if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
+
           final all = snap.data!;
           final matieres = all.map((d) => d.matiere).toSet().toList()..sort();
           final annees = all.map((d) => d.annee).toSet().toList()
             ..sort((a, b) => b.compareTo(a));
           final q = _query.toLowerCase();
+
           final list = all.where((d) {
             return (_filiere == null || d.filiere == _filiere) &&
                 (_matiere == null || d.matiere == _matiere) &&
@@ -204,11 +251,11 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
               const Divider(height: 1),
               Expanded(
                 child: list.isEmpty
-                    ? const Center(child: Text('Aucun document.'))
-                    : ListView.separated(
+                    ? _emptyDocuments()
+                    : ListView.builder(
                         itemCount: list.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (_, i) => _tile(list[i]),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        itemBuilder: (context, i) => _tile(context, list[i]),
                       ),
               ),
             ],
@@ -225,7 +272,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
     );
   }
 
-  Widget _tile(ResourceDoc d) {
+  Widget _tile(BuildContext context, ResourceDoc d) {
     final fav = _favs.contains(d.id);
     final busy = _busy.contains(d.id);
     final local = _local.contains(d.id);
@@ -233,43 +280,73 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
         widget.user.role == UserRole.teacher ||
         (widget.user.role == UserRole.delegate &&
             d.uploaderId == widget.user.uid);
-    return ListTile(
-      leading: const Icon(Icons.picture_as_pdf, color: Colors.redAccent),
-      title: Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${d.matiere} · ${d.type.label} · ${d.annee}\n${d.filiere} · par ${d.uploaderName}',
-      ),
-      isThreeLine: true,
-      onTap: () => _open(d),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: Icon(
-              fav ? Icons.star : Icons.star_border,
-              color: fav ? Colors.amber : null,
+
+    final typeColor = _typeColor(d.type);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: ListTile(
+        leading: Icon(
+          Icons.picture_as_pdf,
+          color: Theme.of(context).colorScheme.primary,
+          size: 30,
+        ),
+        title: Text(d.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${d.matiere} · ${d.annee}\n${d.filiere} · par ${d.uploaderName}',
             ),
-            onPressed: () => _toggleFav(d),
-          ),
-          busy
-              ? const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
-              : IconButton(
-                  icon: Icon(local ? Icons.download_done : Icons.download),
-                  onPressed: () => _open(d),
+            const SizedBox(height: 6),
+            Chip(
+              label: Text(
+                d.type.label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                 ),
-          if (canDelete)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _delete(d),
+              ),
+              backgroundColor: typeColor,
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-        ],
+          ],
+        ),
+        isThreeLine: true,
+        onTap: () => _open(d),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: Icon(
+                fav ? Icons.star : Icons.star_border,
+                color: fav ? Colors.amber : null,
+              ),
+              onPressed: () => _toggleFav(d),
+            ),
+            busy
+                ? const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : IconButton(
+                    icon: Icon(local ? Icons.download_done : Icons.download),
+                    onPressed: () => _open(d),
+                  ),
+            if (canDelete)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _delete(d),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -281,6 +358,7 @@ class _Filter<T> extends StatelessWidget {
   final List<T> items;
   final ValueChanged<T?> onChanged;
   final String Function(T) text;
+
   const _Filter(this.label, this.value, this.items, this.onChanged, this.text);
 
   @override

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../services/auth_service.dart';
 import 'register_screen.dart';
+import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -51,9 +53,27 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.school,
+                      size: 48,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SvgPicture.asset(
+                    'assets/images/logo_complet.svg',
+                    height: 140,
+                  ),
+                  const SizedBox(height: 8),
                   Text(
-                    'CampusLink',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    'Échangez et retrouvez vos cours',
+                    style: TextStyle(color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 24),
                   TextFormField(
