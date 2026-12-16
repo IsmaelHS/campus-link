@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 import '../services/notification_service.dart';
 import 'resources_screen.dart';
@@ -62,7 +63,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_tab == 0 ? 'Messagerie' : 'Ressources'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset('assets/images/icon_inverse.svg', height: 28),
+            const SizedBox(width: 8),
+            Text(_tab == 0 ? 'Messagerie' : 'Ressources'),
+          ],
+        ),
         actions: [
           Center(
             child: Chip(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../services/auth_service.dart';
 import 'register_screen.dart';
@@ -65,13 +66,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    'CampusLink',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                  SvgPicture.asset(
+                    'assets/images/logo_complet.svg',
+                    height: 140,
                   ),
+                  const SizedBox(height: 8),
                   Text(
                     'Échangez et retrouvez vos cours',
                     style: TextStyle(color: Colors.grey.shade600),
