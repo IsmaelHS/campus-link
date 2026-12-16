@@ -53,18 +53,6 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.school,
-                      size: 48,
-                      color: AppColors.secondary,
-                    ),
-                  ),
                   const SizedBox(height: 12),
                   SvgPicture.asset(
                     'assets/images/logo_complet.svg',
